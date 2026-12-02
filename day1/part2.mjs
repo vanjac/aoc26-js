@@ -8,5 +8,5 @@ for (let s of readInput().trim().split('\n')) {
 	idCounts.set(id, count + 1)
 }
 let entries = [...idCounts.entries()]
-let sorted = entries.sort((a, b) => a[1] - b[1])
-writeOutput(sorted[0][0] * sorted[1][0] * sorted[2][0])
+entries.sort((a, b) => a[1] - b[1])
+writeOutput(entries[0][0] * entries[1][0] * entries[2][0])
