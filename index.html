@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<div><label for="input">Input:</label></div>
+<div><textarea id="input" style="white-space: pre" rows="16"></textarea></div>
+<div><label for="output">Output:</label> <output id="output" for="input"></output></div>
+<script src="day1/part2.js"></script>
+<script>
+	let input = document.querySelector('#input').value
+	let output = solve(input)
+	console.log(output)
+	document.querySelector('#output').value = output
+</script>
