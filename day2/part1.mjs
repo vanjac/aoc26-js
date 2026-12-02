@@ -9,10 +9,9 @@ let pos = 0
 for (let c of program) {
 	let cur = pos % 6
 	let nxt = seq[c]
-	if (nxt > cur) {
-		pos += nxt - cur
-	} else {
-		pos += 6 + nxt - cur
+	if (nxt <= cur) {
+		pos += 6
 	}
+	pos += nxt - cur
 }
 writeOutput(pos)
