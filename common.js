@@ -1,9 +1,12 @@
 'use strict'
 
+/** @type {HTMLTextAreaElement} */
+let inputElem = document.querySelector('#input')
+/** @type {HTMLOutputElement} */
+let outputElem = document.querySelector('#output')
+
 function readInput() {
-	/** @type {HTMLTextAreaElement} */
-	let elem = document.querySelector('#input')
-	let input = elem.value
+	let input = inputElem.value
 	console.time('solve')
 	return input
 }
@@ -14,7 +17,13 @@ function readInput() {
 function writeOutput(output) {
 	console.timeLog('solve')
 	console.log('Output:', output)
-	/** @type {HTMLOutputElement} */
-	let elem = document.querySelector('#output')
-	elem.value = output
+	outputElem.value = output
 }
+
+let prevInput = window.localStorage.getItem('input')
+if (prevInput) {
+	inputElem.value = prevInput
+}
+window.addEventListener('beforeunload', () => {
+	window.localStorage.setItem('input', inputElem.value)
+})
