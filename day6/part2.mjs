@@ -14,7 +14,7 @@ function addNeighbor(map, id1, id2) {
 	let set = map.get(id1)
 	if (!set) {
 		set = new Set()
-		connections.set(id1, set)
+		map.set(id1, set)
 	}
 	set.add(id2)
 }
