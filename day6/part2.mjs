@@ -1,5 +1,10 @@
 'use strict'
 
+let [tx1, ty1] = [47, 30] // [11, 20]
+let [tx2, ty2] = [29, 59] // [10, 22]
+let [tx3, ty3] = [56, 35] // [12, 22]
+let findId = 2026 // 7
+
 /**
  * @param {Map<number, Set<number>>} map
  * @param {number} id1
@@ -66,9 +71,28 @@ for (let y = 0; y < gridSz; y++) {
 	}
 }
 
-// TODO: input-specific
 let [x1, y1] = lightCoords.get(1)
-let [lx, ly] = lightCoords.get(2026)
-let mx = 47 + lx - x1
-let my = 30 - ly + y1
-writeOutput(`${mx},${my}`)
+let [x2, y2] = lightCoords.get(2)
+let [x3, y3] = lightCoords.get(3)
+let [x2026, y2026] = lightCoords.get(findId)
+let [tx2026, ty2026] = [x2026, y2026]
+if (Math.abs(x2 - x1) == Math.abs(tx2 - tx1)) {
+	tx2026 -= x1
+	ty2026 -= y1
+	tx2026 *= Math.sign(x2 - x1) * Math.sign(tx2 - tx1)
+	ty2026 *= Math.sign(y2 - y1) * Math.sign(ty2 - ty1)
+} else {
+	tx2026 -= y1
+	ty2026 -= x1
+	tx2026 *= Math.sign(y2 - y1) * Math.sign(tx2 - tx1)
+	ty2026 *= Math.sign(x2 - x1) * Math.sign(ty2 - ty1)
+}
+let flip = Math.sign((x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1))
+	* Math.sign((tx2 - tx1) * (ty3 - ty1) - (tx3 - tx1) * (ty2 - ty1))
+	* Math.sign(x2 - x1) * Math.sign(tx2 - tx1)
+	* Math.sign(y2 - y1) * Math.sign(ty2 - ty1)
+tx2026 *= flip
+ty2026 *= flip
+tx2026 += tx1
+ty2026 += ty1
+writeOutput(`${tx2026},${ty2026}`)
