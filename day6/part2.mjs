@@ -1,9 +1,48 @@
 'use strict'
 
-let [tx1, ty1] = [47, 30] // [11, 20]
-let [tx2, ty2] = [29, 59] // [10, 22]
-let [tx3, ty3] = [56, 35] // [12, 22]
-let findId = 2026 // 7
+/**
+ * @param {number} x
+ * @param {number} y
+ * @returns {[number, number]}
+ */
+function vec2(x, y) {
+	return [x, y]
+}
+
+// Transformed light coords
+let tv1 = vec2(47, 30) // (11, 20)
+let tv2 = vec2(29, 59) // (10, 22)
+let tv3 = vec2(56, 35) // (12, 20)
+let findId = 2026
+
+/**
+ * @param {[number, number]} a
+ * @param {[number, number]} b
+ */
+function add2([x1, y1], [x2, y2]) {
+	return vec2(x1 + x2, y1 + y2)
+}
+/**
+ * @param {[number, number]} a
+ * @param {[number, number]} b
+ */
+function sub2([x1, y1], [x2, y2]) {
+	return vec2(x1 - x2, y1 - y2)
+}
+/**
+ * @param {[number, number]} v
+ * @param {number} n
+ */
+function scale2([x, y], n) {
+	return vec2(x * n, y * n)
+}
+/**
+ * @param {[number, number]} a
+ * @param {[number, number]} b
+ */
+function cross2([x1, y1], [x2, y2]) {
+	return x1 * y2 - x2 * y1
+}
 
 /**
  * @param {Map<number, Set<number>>} map
@@ -61,7 +100,8 @@ for (let y = 0; y < gridSz; y++) {
 		let [n1, n2] = neighbors.values()
 		if (!n1) { break } // opposite corner
 		let nn1 = connections.get(n1)
-		if (nn1.has(grid[y+1]?.[x-1]) || !nn1.has(grid[y-1]?.[x+1])) {
+		let nn2 = connections.get(n2)
+		if (nn1.has(grid[y+1]?.[x-1]) || nn2?.has(grid[y-1]?.[x+1])) {
 			putLight(x, y+1, n1)
 			putLight(x+1, y, n2)
 		} else {
@@ -71,28 +111,18 @@ for (let y = 0; y < gridSz; y++) {
 	}
 }
 
-let [x1, y1] = lightCoords.get(1)
-let [x2, y2] = lightCoords.get(2)
-let [x3, y3] = lightCoords.get(3)
-let [x2026, y2026] = lightCoords.get(findId)
-let [tx2026, ty2026] = [x2026, y2026]
-if (Math.abs(x2 - x1) == Math.abs(tx2 - tx1)) {
-	tx2026 -= x1
-	ty2026 -= y1
-	tx2026 *= Math.sign(x2 - x1) * Math.sign(tx2 - tx1)
-	ty2026 *= Math.sign(y2 - y1) * Math.sign(ty2 - ty1)
-} else {
-	tx2026 -= y1
-	ty2026 -= x1
-	tx2026 *= Math.sign(y2 - y1) * Math.sign(tx2 - tx1)
-	ty2026 *= Math.sign(x2 - x1) * Math.sign(ty2 - ty1)
-}
-let flip = Math.sign((x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1))
-	* Math.sign((tx2 - tx1) * (ty3 - ty1) - (tx3 - tx1) * (ty2 - ty1))
-	* Math.sign(x2 - x1) * Math.sign(tx2 - tx1)
-	* Math.sign(y2 - y1) * Math.sign(ty2 - ty1)
-tx2026 *= flip
-ty2026 *= flip
-tx2026 += tx1
-ty2026 += ty1
-writeOutput(`${tx2026},${ty2026}`)
+let v1 = lightCoords.get(1)
+let v2 = lightCoords.get(2)
+let v3 = lightCoords.get(3)
+let va = sub2(v2, v1)
+let vb = sub2(v3, v1)
+let tva = sub2(tv2, tv1)
+let tvb = sub2(tv3, tv1)
+let v2026 = lightCoords.get(findId)
+let vc = sub2(v2026, v1)
+// https://math.stackexchange.com/a/1452715
+let acomp = cross2(vb, vc) / cross2(vb, va)
+let bcomp = cross2(va, vc) / cross2(va, vb)
+let tvc = add2(scale2(tva, acomp), scale2(tvb, bcomp))
+let tv2026 = add2(tv1, tvc)
+writeOutput(tv2026.join(','))

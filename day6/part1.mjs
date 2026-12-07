@@ -42,7 +42,8 @@ for (let y = 0; y < gridSz; y++) {
 		let [n1, n2] = neighbors.values()
 		if (!n1) { break } // opposite corner
 		let nn1 = connections.get(n1)
-		if (nn1.has(grid[y+1]?.[x-1]) || !nn1.has(grid[y-1]?.[x+1])) {
+		let nn2 = connections.get(n2)
+		if (nn1.has(grid[y+1]?.[x-1]) || nn2?.has(grid[y-1]?.[x+1])) {
 			grid[y+1][x] = n1
 			grid[y][x+1] = n2
 		} else {
