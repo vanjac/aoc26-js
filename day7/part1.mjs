@@ -80,7 +80,7 @@ function resolveInstruction(locations, inst) {
 		}
 		if (yLoc && zLoc) {
 			let xx = zLoc[0] * 2 - yLoc[0], xy = zLoc[1] * 2 - yLoc[1]
-			locations.set(inst.y, [xx, xy])
+			locations.set(inst.x, [xx, xy])
 			return true
 		}
 	}
