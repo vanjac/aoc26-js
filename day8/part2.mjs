@@ -14,10 +14,10 @@ passStart += 100000000000000
  */
 function getPassChar(seed, i) {
 	while (i >= seed.length) {
-		let n = Math.floor((-1 + Math.sqrt(1 + 8 * (i - seed.length))) / 2) // quadratic formula
-		let dstStart = seed.length + n * (n + 1) / 2
+		// quadratic formula (actually n - 1)
+		let n = Math.floor((-1 + Math.sqrt(1 + 8 * (i - seed.length))) / 2)
+		let dstStart = seed.length + n * (n + 1) / 2 // start of nth appended substring
 		i = n * 2 - (i - dstStart)
-		n--
 	}
 	return seed[i]
 }
