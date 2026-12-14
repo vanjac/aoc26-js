@@ -46,7 +46,7 @@ for (let region of regions) {
 	for (let [sx, sy] of findPositions(map, 'S')) {
 		fillDistances(sx, sy, 0, map, distMap)
 	}
-	let instCount = 0;
+	let instCount = 0
 	for (let [rx, ry] of findPositions(map, '@')) {
 		console.log(distMap[ry][rx])
 		instCount += distMap[ry][rx]
