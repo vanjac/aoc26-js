@@ -1,4 +1,4 @@
-// unfinished!
+// This doesn't work! (too slow, out of memory)
 
 'use strict'
 
@@ -19,36 +19,49 @@ function moveRobots(coords, dx, dy, map) {
 
 /**
  * @param {[number, number][]} coords
- * @param {number} xLen
- * @param {number} yLen
  */
-function coordsKey(coords, xLen, yLen) {
-	let key = 0
-	for (let [x, y] of coords) {
-		key = (key * xLen + x) * yLen + y
-	}
-	if (!Number.isFinite(key)) {
-		console.warn('overflow!!')
-	}
-	return key
+function coordsKey(coords) {
+	return JSON.stringify(coords)
 }
 
 /**
- * @param {[number, number][]} robots
- * @param {number} dist
+ * @param {[number, number][]} start
+ * @param {[number, number][]} end
  * @param {string[][]} map
- * @param {Map<number, number>} distMap
  */
-function fillDistances(robots, dist, map, distMap) {
-	let key = coordsKey(robots, map[0].length, map.length)
-	if (distMap.get(key) <= dist) {
-		return
+function getDistance(start, end, map) {
+	/** @type {{robots: [number, number][], dist: number}[]} */
+	let queue = Array(10000000).fill(null)
+	queue[0] = {robots: start, dist: 0}
+	let qfront = 0, qback = 1
+	/** @param {{robots: [number, number][], dist: number}} node */
+	function qpush(node) {
+		queue[qback] = node
+		qback++
+		qback %= queue.length
+		if (qback == qfront) { throw Error('overflow!') }
 	}
-	distMap.set(key, dist)
-	fillDistances(moveRobots(robots, -1, 0, map), dist + 1, map, distMap)
-	fillDistances(moveRobots(robots, 1, 0, map), dist + 1, map, distMap)
-	fillDistances(moveRobots(robots, 0, -1, map), dist + 1, map, distMap)
-	fillDistances(moveRobots(robots, 0, 1, map), dist + 1, map, distMap)
+
+	/** @type {Map<string, number>} */
+	let distMap = new Map()
+	let endKey = coordsKey(end)
+	while (qfront != qback) {
+		let {robots, dist} = queue[qfront]
+		qfront++
+		qfront %= queue.length
+		let key = coordsKey(robots)
+		if (distMap.get(key) <= dist) {
+			continue
+		}
+		distMap.set(key, dist)
+		if (key == endKey) {
+			return dist
+		}
+		qpush({robots: moveRobots(robots, -1, 0, map), dist: dist + 1})
+		qpush({robots: moveRobots(robots, 1, 0, map), dist: dist + 1})
+		qpush({robots: moveRobots(robots, 0, -1, map), dist: dist + 1})
+		qpush({robots: moveRobots(robots, 0, 1, map), dist: dist + 1})
+	}
 }
 
 /**
@@ -70,13 +83,9 @@ let regions = readInput().trim().split('\n\n')
 let product = 1
 for (let region of regions) {
 	let map = region.split('\n').map(row => [...row])
-	/** @type {Map<number, number>} */
-	let distMap = new Map()
-	let shelters = [...findPositions(map, 'S')]
-	fillDistances(shelters, 0, map, distMap)
 	let robots = [...findPositions(map, '@')]
-	let instCount = distMap.get(coordsKey(robots, map[0].length, map.length))
-	console.log(instCount)
+	let shelters = [...findPositions(map, 'S')]
+	let instCount = getDistance(robots, shelters, map)
 	product *= instCount
 }
 writeOutput(product)
